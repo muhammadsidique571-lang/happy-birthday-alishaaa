@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Alisha 🎉</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Poppins',sans-serif;
+  background:#04000a;
+  color:#fff;
+  text-align:center;
+  overflow-x:hidden;
+}
+canvas{
+  position:fixed;
+  top:0;left:0;
+  width:100%;height:100%;
+  z-index:-1;
+}
+
+/* Sections */
+.section{
+  min-height:100vh;
+  display:none;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  padding:24px;
+}
+.active{display:flex}
+
+/* Headings */
+.title{
+  font-family:'Playfair Display',serif;
+  font-size:48px;
+  text-shadow:0 0 35px #ff6ec7;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-16px)}
+  100%{transform:translateY(0)}
+}
+
+/* Buttons */
+.btn{
+  margin-top:26px;
+  padding:16px 40px;
+  font-size:18px;
+  border:none;
+  border-radius:50px;
+  cursor:pointer;
+  color:#fff;
+  background:linear-gradient(45deg,#ff4da6,#ff0066);
+  box-shadow:0 0 25px rgba(255,0,150,.6);
+}
+
+/* Cake */
+.cake-wrap{perspective:900px}
+.cake{
+  font-size:120px;
+  cursor:pointer;
+  transition:transform 1s ease;
+}
+.cake.cut{
+  transform:rotateY(35deg) rotateX(20deg) scale(1.15);
+  filter:drop-shadow(0 0 25px pink);
+}
+
+/* Typewriter */
+.type{
+  max-width:900px;
+  font-size:20px;
+  line-height:1.9;
+  margin:14px auto;
+  min-height:3em;
+}
+
+/* Confetti */
+.confetti{
+  position:fixed;
+  width:8px;height:8px;
+  animation:fall linear infinite;
+}
+@keyframes fall{
+  from{transform:translateY(-10vh)}
+  to{transform:translateY(110vh)}
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="fw"></canvas>
+
+<!-- Audio (plays after first click) -->
+<audio id="song" loop>
+  <source src="birthday-song.mp3" type="audio/mpeg">
+</audio>
+<audio id="boom">
+  <source src="firework.mp3" type="audio/mpeg">
+</audio>
+
+<!-- LEVEL 1 -->
+<div class="section active" id="l1">
+  <div class="title">🎉 Happy 16th Birthday Alisha 🎉</div>
+  <p>✨ 3 March • A Day Made Special ✨</p>
+  <button class="btn" onclick="next(2);startAudio()">Enter 🌸</button>
+</div>
+
+<!-- LEVEL 2 -->
+<div class="section" id="l2">
+  <h2>✨ A Little Magic for You ✨</h2>
+  <p>Tap and feel the celebration begin 🎆</p>
+  <button class="btn" onclick="confetti();next(3)">Continue 🎈</button>
+</div>
+
+<!-- LEVEL 3 -->
+<div class="section" id="l3">
+  <h2>🎂 Make a Wish</h2>
+  <div class="cake-wrap">
+    <div class="cake" id="cake" onclick="cutCake()">🎂</div>
+  </div>
+  <p>Tap the cake to cut 🍰</p>
+  <button class="btn" onclick="next(4)">Next 💫</button>
+</div>
+
+<!-- LEVEL 4 -->
+<div class="section" id="l4">
+  <h2>🎁 One More Surprise</h2>
+  <p>This page opens feelings, not boxes 💖</p>
+  <button class="btn" onclick="next(5)">Open 💌</button>
+</div>
+
+<!-- LEVEL 5 : Wishes -->
+<div class="section" id="l5">
+  <h2>💖 Wishes For Alisha 💖</h2>
+
+  <div class="type" id="t1"></div>
+  <div class="type" id="t2"></div>
+  <div class="type" id="t3"></div>
+  <div class="type" id="t4"></div>
+</div>
+
+<script>
+/* Navigation */
+function next(n){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById('l'+n).classList.add('active');
+}
+
+/* Audio */
+function startAudio(){
+  document.getElementById('song').play();
+}
+
+/* Confetti */
+function confetti(){
+  for(let i=0;i<120;i++){
+    let c=document.createElement('div');
+    c.className='confetti';
+    c.style.left=Math.random()*100+'vw';
+    c.style.background='hsl('+Math.random()*360+',100%,50%)';
+    c.style.animationDuration=(Math.random()*3+3)+'s';
+    document.body.appendChild(c);
+  }
+}
+
+/* Cake + fireworks */
+function cutCake(){
+  document.getElementById('cake').classList.add('cut');
+  document.getElementById('boom').play();
+  burstFireworks();
+}
+
+/* Canvas Fireworks */
+const canvas=document.getElementById('fw');
+const ctx=canvas.getContext('2d');
+resize();
+window.onresize=resize;
+
+let particles=[];
+function resize(){
+  canvas.width=window.innerWidth;
+  canvas.height=window.innerHeight;
+}
+function burstFireworks(){
+  for(let i=0;i<120;i++){
+    particles.push({
+      x:Math.random()*canvas.width,
+      y:canvas.height*0.6,
+      vx:(Math.random()-0.5)*6,
+      vy:(Math.random()-0.8)*6,
+      life:100,
+      color:'hsl('+Math.random()*360+',100%,60%)'
+    });
+  }
+}
+function animate(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  particles.forEach(p=>{
+    p.x+=p.vx;
+    p.y+=p.vy;
+    p.vy+=0.05;
+    p.life--;
+    ctx.fillStyle=p.color;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,3,0,Math.PI*2);
+    ctx.fill();
+  });
+  particles=particles.filter(p=>p.life>0);
+  requestAnimationFrame(animate);
+}
+animate();
+
+/* Typewriter Wishes */
+function type(id,text,delay){
+  let el=document.getElementById(id),i=0;
+  let timer=setInterval(()=>{
+    el.textContent+=text.charAt(i);
+    i++;
+    if(i>=text.length) clearInterval(timer);
+  },delay);
+}
+setTimeout(()=>{
+  type('t1',"Alisha, may this year bring you peace, confidence and countless smiles 🌸",40);
+  setTimeout(()=>type('t2',"You have a calm strength and a kind heart that truly shines ✨",40),2600);
+  setTimeout(()=>type('t3',"This is our first birthday since we started, and I wanted it to feel special and memorable 💫",40),5200);
+  setTimeout(()=>type('t4',"— From Huzaifa 💙 With care, respect and good wishes always 🌷",40),8200);
+},500);
+</script>
+
+</body>
+</html>
+index.html
+birthday-song.mp3     (soft birthday music)
+firework.mp3          (firework sound)
